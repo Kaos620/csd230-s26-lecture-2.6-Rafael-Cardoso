@@ -6,6 +6,7 @@ import csd230.s26.lab1.repositories.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -22,6 +23,9 @@ public class Lab1Application implements CommandLineRunner {
 	private final CartRepository cartRepository;
 	private final DigitalGameRepository digitalGameRepository;
 	private final PhysicalGameRepository physicalGameRepository;
+	private final UserRepository userRepository;
+	private final PasswordEncoder passwordEncoder;
+
 
 	// Hardened Constructor Injection (Standard for S26)
 	public Lab1Application(BookRepository bookRepository,
@@ -31,7 +35,9 @@ public class Lab1Application implements CommandLineRunner {
 	                       ProductRepository productRepository,
 	                       CartRepository cartRepository,
 						   PhysicalGameRepository physicalGameRepository,
-						   DigitalGameRepository digitalGameRepository) {
+						   DigitalGameRepository digitalGameRepository,
+						   UserRepository userRepository,
+						   PasswordEncoder passwordEncoder) {
 		this.bookRepository = bookRepository;
 		this.magazineRepository = magazineRepository;
 		this.discMagRepository = discMagRepository;
@@ -40,6 +46,8 @@ public class Lab1Application implements CommandLineRunner {
 		this.cartRepository = cartRepository;
 		this.physicalGameRepository = physicalGameRepository;
 		this.digitalGameRepository = digitalGameRepository;
+		this.userRepository = userRepository;
+		this.passwordEncoder = passwordEncoder;
 	}
 
 	public static void main(String[] args) {
@@ -189,8 +197,20 @@ public class Lab1Application implements CommandLineRunner {
 				System.out.println(p.getProductId() + ": " + p.getClass().getSimpleName()));
 
 		// 4. Test Custom Range Query
-//		System.out.println("\nTesting Custom Price Range Query ($15 - $45):");
-//		productRepository.findProductsInPriceRange(15.0, 45.0).forEach(System.out::println);
+		System.out.println("\nTesting Custom Price Range Query ($15 - $45):");
+		productRepository.findProductsInPriceRange(15.0, 45.0).forEach(System.out::println);
+
+		// Admin User (Can Add/Edit/Delete)
+		UserEntity admin = new UserEntity("admin", passwordEncoder.encode("admin"), "ADMIN");
+		userRepository.save(admin);
+
+
+		// Regular User (Can only View/Buy)
+		UserEntity user = new UserEntity("user", passwordEncoder.encode("user"), "USER");
+		userRepository.save(user);
+
+
+		System.out.println("Default users created: admin/admin and user/user");
 
 	}
 }
